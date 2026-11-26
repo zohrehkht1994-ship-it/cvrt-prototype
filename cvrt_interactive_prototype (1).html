@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVRT — Contribution Visibility &amp; Recognition Toolkit (MST 02041)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f6f8f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #e9efe9;
+      --ink-primary: #17221d;
+      --ink-secondary: #43554d;
+      --accent-forest: #144332;
+      --accent-forest-hover: #0e3024;
+      --accent-amber: #9a5b13;
+      --accent-amber-bg: #fef6e7;
+      --accent-red: #9b2c2c;
+      --accent-red-bg: #fdf2f2;
+      --accent-green: #144332;
+      --accent-green-bg: #e7f3ec;
+      --border-soft: #d5dfd8;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.55;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Custom focus ring for high accessibility */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #1e4d3b;
+      outline-offset: 2px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Editorial Header -->
+  <header class="bg-white border-b border-[#d5dfd8] sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#e7f3ec] text-[#144332] border border-[#b9d7c6]">
+            MST 02041 • s2615317 • Autumn 2026
+          </span>
+          <span class="text-xs font-medium text-[#43554d] tracking-wide uppercase">
+            Quarterly Workflow • Non-Ranking • Anti-Surveillance
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold text-[#17221d] mt-1">
+          Contribution Visibility &amp; Recognition Toolkit (CVRT)
+        </h1>
+        <p class="text-sm text-[#43554d]">
+          A quarterly workflow connecting contribution visibility, employee-chosen recognition, and sustainable workload action.
+        </p>
+      </div>
+
+      <!-- Global Quick Actions -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div id="live-capacity-pill" class="px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5" aria-live="polite">
+          <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+          <span id="live-capacity-label">Capacity: Yellow</span>
+        </div>
+        <button
+          type="button"
+          id="btn-reset-example"
+          class="px-3.5 py-2 rounded-lg text-sm font-medium bg-[#e9efe9] hover:bg-[#dce5dc] text-[#17221d] border border-[#c6d3c7] transition cursor-pointer"
+        >
+          Reset to FreshPort Example
+        </button>
+        <button
+          type="button"
+          id="btn-print-view"
+          class="px-3.5 py-2 rounded-lg text-sm font-medium bg-[#144332] hover:bg-[#0e3024] text-white transition cursor-pointer"
+        >
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav aria-label="CVRT Sections" class="max-w-6xl mx-auto px-4 sm:px-6 overflow-x-auto">
+      <div class="flex gap-1.5 pb-3 pt-1 min-w-max" role="tablist">
+        <button role="tab" type="button" data-tab="preferences" aria-selected="true"
+          class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer">
+          1. Preference Setup
+        </button>
+        <button role="tab" type="button" data-tab="canvas" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer">
+          2. Contribution Canvas &amp; Capacity
+        </button>
+        <button role="tab" type="button" data-tab="checkin" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer">
+          3. 30-Min Check-In &amp; Action Record
+        </button>
+        <button role="tab" type="button" data-tab="freshport" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer">
+          4. FreshPort &amp; Calibration
+        </button>
+        <button role="tab" type="button" data-tab="charter" aria-selected="false"
+          class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer">
+          5. Data &amp; Fairness Charter
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast / Status Banner (replaces alert()) -->
+  <div id="toast-region" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 no-print" aria-live="polite">
+    <div id="toast-banner" class="hidden items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#1b2420] text-white text-sm shadow-sm">
+      <span id="toast-message">Saved.</span>
+      <button type="button" id="toast-close" class="text-xs underline text-[#e7dfd1] hover:text-white cursor-pointer">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    <!-- ===================================================================== -->
+    <!-- TAB 1: PREFERENCE SETUP                                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-preferences" role="tabpanel" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 border-b border-[#efe9de] pb-4 mb-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#1e4d3b]">Annual &amp; Onboarding Setup • Updatable Anytime</span>
+            <h2 class="text-xl font-semibold text-[#1b2420] mt-1">Recognition &amp; Voice Preference Card</h2>
+            <p class="text-sm text-[#485650] mt-1">
+              Employees define how they prefer to be recognized, set personal and workload boundaries, and choose how they feel most comfortable raising workload concerns.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-[260px]">
+            <div>
+              <label for="pref-employee-name" class="block text-xs font-semibold text-[#485650] mb-1">Employee Name / Role</label>
+              <input id="pref-employee-name" type="text" class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2]" />
+            </div>
+            <div>
+              <label for="pref-manager-name" class="block text-xs font-semibold text-[#485650] mb-1">Direct Manager</label>
+              <input id="pref-manager-name" type="text" class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicit Anti-Silence Rule Banner -->
+        <div class="rounded-xl bg-[#fef6e7] border border-[#ebd09c] p-4 mb-6 flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-[#9a5b13] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">!</div>
+          <div class="text-sm text-[#1b2420]">
+            <p class="font-semibold text-[#9a5b13]">Explicit Interpretation Rule: Silence Is Not Proof of Sustainable Capacity</p>
+            <p class="text-[#485650] mt-0.5">
+              Silence, polite agreement, or not raising a concern may reflect language confidence, hierarchy norms, job security concerns, or high personal standards—never automatic proof of spare capacity or sustainable workload.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Preferred Recognition Forms -->
+          <div class="bg-[#faf7f2] rounded-xl p-5 border border-[#e6dfd3]">
+            <h3 class="text-base font-semibold text-[#1b2420] mb-1">Preferred Forms of Recognition</h3>
+            <p class="text-xs text-[#485650] mb-3">Select the forms of recognition that feel meaningful and supportive to you (and uncheck anything you do not want).</p>
+            <div id="recognition-options-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Recognition Boundaries & Multicultural Voice Choice -->
+          <div class="space-y-6">
+            <div class="bg-[#faf7f2] rounded-xl p-5 border border-[#e6dfd3]">
+              <h3 class="text-base font-semibold text-[#1b2420] mb-1">Recognition &amp; Workload Boundaries</h3>
+              <p class="text-xs text-[#485650] mb-3">Set clear guardrails so recognition respects privacy and does not become extra work.</p>
+              <div id="recognition-boundaries-list" class="space-y-2.5"></div>
+            <div class="bg-[#f6f8f6] rounded-xl p-5 border border-[#dce5dc]">
+              <h3 class="text-base font-semibold text-[#17221d] mb-1">Multicultural Voice Choice</h3>
+              <p class="text-xs text-[#43554d] mb-3">
+                Choose how you prefer to raise workload strain or push back on added tasks. Employees choose their own channel—managers never assign preferences by nationality or background.
+              </p>
+              <label for="pref-voice-select" class="block text-xs font-semibold text-[#43554d] mb-1">Preferred Voice Channel</label>
+              <select id="pref-voice-select" class="w-full px-3 py-2 rounded-lg border border-[#c2cfc4] text-sm bg-white mb-3"></select>
+              <div id="voice-options-list" class="space-y-2"></div>
+              <div class="mt-3">
+                <label for="pref-voice-notes" class="block text-xs font-semibold text-[#43554d] mb-1">Optional Note on Communication / Language / Timing</label>
+                <input id="pref-voice-notes" type="text" placeholder="e.g., Written note before the meeting helps me organize examples clearly."
+                  class="w-full px-3 py-2 rounded-lg border border-[#c2cfc4] text-sm bg-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-[#efe9de] flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-[#485650]">All changes are saved automatically in your browser (<code class="text-[#1b2420]">localStorage</code>).</p>
+          <button type="button" onclick="switchTab('canvas')"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#1e4d3b] hover:bg-[#15382b] text-white transition cursor-pointer">
+            Continue to Contribution Canvas &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CONTRIBUTION CANVAS & CAPACITY CHECK                           -->
+    <!-- ===================================================================== -->
+    <section id="panel-canvas" role="tabpanel" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Left 2 Columns: Canvas Inputs -->
+        <div class="xl:col-span-2 space-y-6">
+          <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#efe9de] pb-4 mb-5">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#1e4d3b]">Pre-Check-In (~10 Minutes) • 1 to 3 Contributions</span>
+                <h2 class="text-xl font-semibold text-[#1b2420] mt-0.5">One-Page Contribution Canvas</h2>
+              </div>
+              <button type="button" id="btn-add-contribution"
+                class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#eef8f2] hover:bg-[#ddf0e5] text-[#1f5c3e] border border-[#b9dec9] transition cursor-pointer self-start">
+                + Add Contribution (Max 3)
+              </button>
+            </div>
+
+            <!-- Dynamic Contributions Container (1-3 items) -->
+            <div id="contributions-container" class="space-y-4"></div>
+
+            <!-- Collaborators & Shared Credit -->
+            <div class="mt-6 pt-5 border-t border-[#efe9de] grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="canvas-collaborators" class="block text-sm font-semibold text-[#1b2420] mb-1">
+                  Key Collaborators (Shared Credit)
+                </label>
+                <p class="text-xs text-[#485650] mb-2">List teammates or colleagues who co-created or supported this work.</p>
+                <input id="canvas-collaborators" type="text"
+                  class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2]" />
+              </div>
+              <div>
+                <label for="canvas-helping-load" class="block text-sm font-semibold text-[#1b2420] mb-1">
+                  Helping Load &amp; Work Beyond Formal Assignments
+                </label>
+                <p class="text-xs text-[#485650] mb-2">Mentoring, translation, troubleshooting, interruptions, or covering gaps.</p>
+                <input id="canvas-helping-load" type="text"
+                  class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2]" />
+              </div>
+            </div>
+
+            <!-- Work Beyond Formal Assignments Checklist -->
+            <div class="mt-5 bg-[#faf7f2] rounded-xl p-4 border border-[#e6dfd3]">
+              <h3 class="text-sm font-semibold text-[#1b2420] mb-2">Invisible &amp; Unassigned Work Checklist</h3>
+              <div id="invisible-work-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Five Balanced Criteria & Reliability Penalty Check -->
+          <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+            <h2 class="text-xl font-semibold text-[#1b2420] mb-1">Five Balanced Criteria &amp; Reliability Penalty Check</h2>
+            <p class="text-sm text-[#485650] mb-5">
+              Criteria anchor discussion without creating a single numeric score or ranking employees. Sustainable Capacity treats repeatable, healthy pacing—not chronic overload—as sound performance.
+            </p>
+
+            <div id="criteria-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+
+            <!-- Reliability Penalty Check -->
+            <div class="rounded-xl bg-[#faf7f2] border border-[#dfd7c8] p-5 space-y-4">
+              <div>
+                <h3 class="text-base font-semibold text-[#1b2420]">Reliability Penalty Check</h3>
+                <p class="text-xs text-[#485650] mt-0.5">
+                  Did past reliability create recurring unplanned expectations? Classify how extra responsibilities arose:
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="reliability-modes-list"></div>
+
+              <div>
+                <label for="reliability-explanation" class="block text-xs font-semibold text-[#485650] mb-1">
+                  Context on Role Drift or Boundary Pressure
+                </label>
+                <textarea id="reliability-explanation" rows="2"
+                  class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-white"></textarea>
+              </div>
+            </div>
+
+            <!-- Traffic-Light Capacity Status -->
+            <div class="mt-6 pt-5 border-t border-[#efe9de]">
+              <h3 class="text-base font-semibold text-[#1b2420] mb-1">Traffic-Light Capacity Status</h3>
+              <p class="text-xs text-[#485650] mb-3">
+                Select your current capacity status for the check-in. Yellow and Red automatically require concrete managerial workload action.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="capacity-status-cards"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Summary, Recognition Selection & Export -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-[#dfd7c8] p-5 shadow-xs print-card">
+            <h3 class="text-base font-semibold text-[#1b2420] mb-1">Recognition Choice for This Quarter</h3>
+            <p class="text-xs text-[#485650] mb-3">
+              Confirm which recognition option(s) fit right now, keeping workload boundaries in mind.
+            </p>
+            <select id="canvas-selected-recognition"
+              class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2] mb-3"></select>
+            <label for="canvas-recognition-note" class="block text-xs font-semibold text-[#485650] mb-1">
+              Why This Fits / Boundary Note
+            </label>
+            <textarea id="canvas-recognition-note" rows="2"
+              class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2]"></textarea>
+          </div>
+
+          <!-- Live Markdown / TXT Summary & Copy / Download -->
+          <div class="bg-white rounded-2xl border border-[#dfd7c8] p-5 shadow-xs print-card">
+            <p class="text-xs text-[#43554d] mb-3">
+              Shareable pre-read and post-meeting summary containing no rank, productivity score, keystroke data, or health details.
+            </p>
+            <textarea id="live-summary-output" rows="14" readonly
+              class="w-full px-3 py-2.5 rounded-xl border border-[#d5dfd8] text-xs font-mono bg-[#f6f8f6] text-[#17221d] leading-relaxed"></textarea>
+            <div class="mt-3 flex flex-wrap gap-2 no-print">
+              <button type="button" id="btn-copy-summary"
+                class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#144332] hover:bg-[#0e3024] text-white transition cursor-pointer">
+                Copy summary
+              </button>
+              <button type="button" id="btn-download-md"
+                class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#e9efe9] hover:bg-[#dce5dc] text-[#17221d] border border-[#c6d3c7] transition cursor-pointer">
+                Download Markdown (.md)
+              </button>
+              <button type="button" id="btn-download-txt"
+                class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-white hover:bg-[#f6f8f6] text-[#17221d] border border-[#c6d3c7] transition cursor-pointer">
+                Download TXT
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 30-MIN CHECK-IN & CAPACITY ACTION RECORD                        -->
+    <!-- ===================================================================== -->
+    <section id="panel-checkin" role="tabpanel" class="tab-panel hidden space-y-6">
+      <!-- 5-Stage Timer & Conversation Guide -->
+      <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#efe9de] pb-4 mb-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#1e4d3b]">Structured Dialogue • 30 Minutes Total</span>
+            <h2 class="text-xl font-semibold text-[#1b2420] mt-0.5">30-Minute Contribution &amp; Capacity Check-In</h2>
+            <p class="text-sm text-[#485650] mt-1">
+              Grounded in high-quality listening, shared credit, recognition fit, and concrete workload protection.
+            </p>
+          </div>
+
+          <!-- Interactive Timer Controls -->
+          <div class="bg-[#faf7f2] border border-[#dfd7c8] rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap no-print">
+            <div>
+              <label for="action-review-date" class="block text-xs font-semibold text-[#43554d] mb-1">
+                Review Date (Within &le;30 days for Yellow; immediate/1-2 weeks for Red)
+              </label>
+              <input id="action-review-date" type="text"
+                class="w-full px-3 py-2 rounded-lg border border-[#c2cfc4] text-sm bg-[#f6f8f6]" />
+            </div>
+
+            <div>
+              <label for="action-work-removed" class="block text-xs font-semibold text-[#43554d] mb-1">
+                Work Removed / Redistributed (Required before adding any stretch duty)
+              </label>
+              <input id="action-work-removed" type="text"
+                class="w-full px-3 py-2 rounded-lg border border-[#c2cfc4] text-sm bg-[#f6f8f6]" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="action-escalation" class="block text-xs font-semibold text-[#43554d] mb-1">
+                Escalation Route (If Line Manager Lacks Staffing / Budget / Scope Authority)
+              </label>
+              <input id="action-escalation" type="text"
+                class="w-full px-3 py-2 rounded-lg border border-[#c2cfc4] text-sm bg-[#f6f8f6]" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="action-recognition-delivered" class="block text-xs font-semibold text-[#43554d] mb-1">
+                Tailored Recognition Agreed &amp; Delivered
+              </label>
+              <input id="action-recognition-delivered" type="text"
+                class="w-full px-3 py-2 rounded-lg border border-[#c2cfc4] text-sm bg-[#f6f8f6]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: FRESHPORT WALKTHROUGH & NON-RANKING CALIBRATION                -->
+    <!-- ===================================================================== -->
+    <section id="panel-freshport" role="tabpanel" class="tab-panel hidden space-y-6">
+      <!-- FreshPort Illustrative Walkthrough -->
+      <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#efe9de] pb-4 mb-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#1e4d3b]">Illustrative Walkthrough • Multicultural Operational Setting</span>
+            <h2 class="text-xl font-semibold text-[#1b2420] mt-0.5">FreshPort Shift Coordinator Case</h2>
+            <p class="text-sm text-[#485650] mt-1">
+              Demonstrates how CVRT surfaces hidden coordination and language bridging while turning Yellow capacity into a shared operational fix.
+            </p>
+          </div>
+          <button type="button" id="btn-load-freshport"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#1e4d3b] hover:bg-[#15382b] text-white transition cursor-pointer shrink-0">
+            Load FreshPort Case into Workspace
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="bg-[#faf7f2] rounded-xl p-4 border border-[#e6dfd3]">
+            <h3 class="font-semibold text-[#1b2420] mb-1.5">1. Context &amp; Hidden Strain</h3>
+            <p class="text-[#485650]">
+              In a busy multicultural operations hub like FreshPort, rotating shifts, multilingual handovers, and sudden absences strain a dependable shift coordinator who routinely fixes handover delays, translates safety updates, and steps in for missing staff.
+            </p>
+          </div>
+          <div class="bg-[#faf7f2] rounded-xl p-4 border border-[#e6dfd3]">
+            <h3 class="font-semibold text-[#1b2420] mb-1.5">2. Canvas &amp; Voice Signal</h3>
+            <p class="text-[#485650]">
+              Rather than staying silent until exhaustion, the coordinator logs process improvements and peer support, selects <strong>Yellow</strong> capacity, flags recurring unplanned coverage on the Reliability Penalty Check, and asks for private developmental feedback plus workload adjustment.
+            </p>
+          </div>
+          <div class="bg-[#faf7f2] rounded-xl p-4 border border-[#e6dfd3]">
+            <h3 class="font-semibold text-[#1b2420] mb-1.5">3. Check-In &amp; Action Record</h3>
+            <p class="text-[#485650]">
+              The manager validates the invisible bridging work, avoids piling on extra projects as "rewards," and logs a Capacity Action Record rotating shift-handover troubleshooting across senior coordinators within two weeks, with a 21-day follow-up review.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Non-Ranking Cross-Manager Calibration -->
+      <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+        <div class="border-b border-[#efe9de] pb-3 mb-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#1e4d3b]">Peer Manager Consistency • Zero Employee Ranking</span>
+          <h2 class="text-xl font-semibold text-[#1b2420] mt-0.5">Non-Ranking Calibration Prompts</h2>
+          <p class="text-sm text-[#485650] mt-1">
+            Calibration reviews <strong>anonymized scenarios and managerial consistency</strong>—never ranking employees, creating forced distributions, or comparing individual scores.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e6dfd3]">
+            <h3 class="text-sm font-semibold text-[#1b2420]">Criteria &amp; Invisible Work Check</h3>
+            <p class="text-sm text-[#485650] mt-1">
+              Are managers recognizing <em>Collaboration &amp; Support</em>, <em>Process Improvement</em>, and quiet translation/troubleshooting alongside visible deliverables—without favoring louder self-promoters?
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e6dfd3]">
+            <h3 class="text-sm font-semibold text-[#1b2420]">Capacity Response Proportionality</h3>
+            <p class="text-sm text-[#485650] mt-1">
+              Do similar Yellow or Red capacity reports receive concrete workload adjustments, realistic timelines, and proper escalation—rather than vague advice or extra "stretch" tasks?
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e6dfd3]">
+            <h3 class="text-sm font-semibold text-[#1b2420]">Cultural &amp; Communication Fairness</h3>
+            <p class="text-sm text-[#485650] mt-1">
+              Are written pre-notes, quieter styles, or indirect phrasing treated with equal weight to direct verbal advocacy, without stereotyping anyone by nationality or background?
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e6dfd3]">
+            <h3 class="text-sm font-semibold text-[#1b2420]">Boundary &amp; Privacy Discipline</h3>
+            <p class="text-sm text-[#485650] mt-1">
+              Are recognition preferences respected (e.g., private vs. team visibility) and kept free of unnecessary personal/medical details or ranking labels?
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <label for="calibration-notes" class="block text-xs font-semibold text-[#485650] mb-1">
+            Calibration Session Takeaways (Anonymized Process Notes Only)
+          </label>
+          <textarea id="calibration-notes" rows="3" placeholder="Record anonymized takeaways on criteria consistency, escalation bottlenecks, or template clarity..."
+            class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-[#faf7f2]"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: DATA & FAIRNESS CHARTER                                        -->
+    <!-- ===================================================================== -->
+    <section id="panel-charter" role="tabpanel" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-[#dfd7c8] p-6 shadow-xs print-card">
+        <div class="border-b border-[#efe9de] pb-4 mb-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#1e4d3b]">Governance &amp; Psychological Safety</span>
+          <h2 class="text-xl font-semibold text-[#1b2420] mt-0.5">CVRT Data &amp; Fairness Charter</h2>
+          <p class="text-sm text-[#485650] mt-1">
+            Non-negotiable design rules protecting employee autonomy, privacy, and trust across every CVRT cycle.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rounded-xl border border-[#f5c2c2] bg-[#fdf2f2] p-5">
+            <h3 class="text-base font-bold text-[#9b2c2c] mb-2">1. Strict Anti-Surveillance Rule</h3>
+            <p class="text-sm text-[#1b2420]">
+              CVRT <strong>never</strong> uses passive behavioral tracking—including keystroke logging, screen captures, email/chat message volume counts, or automated activity scores—to verify contributions or test whether an employee’s capacity report is "true."
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[#dfd7c8] bg-[#faf7f2] p-5">
+            <h3 class="text-base font-semibold text-[#1b2420] mb-2">2. No Capacity-to-Score Conversion</h3>
+            <p class="text-sm text-[#485650]">
+              Traffic-light capacity colors (Green, Yellow, Red) and the five criteria are <strong>never</strong> converted into numerical performance scores, forced rankings, or automatic penalties in pay or promotion reviews.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[#dfd7c8] bg-[#faf7f2] p-5">
+            <h3 class="text-base font-semibold text-[#1b2420] mb-2">3. Limited Access &amp; Work-Focused Records</h3>
+            <p class="text-sm text-[#485650]">
+              Individual capacity status and check-in notes are shared only between the employee and direct manager (plus an escalation owner or HR/pilot lead only when explicitly needed for workload resolution). Capacity Action Records focus on work adjustments, not private medical or personal details.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[#dfd7c8] bg-[#faf7f2] p-5">
+            <h3 class="text-base font-semibold text-[#1b2420] mb-2">4. Employee Right to Edit, Choose Voice &amp; Escalate</h3>
+            <p class="text-sm text-[#485650]">
+              Employees can update their Recognition &amp; Voice Preference Card anytime, edit their pre-check-in Canvas, request an off-cycle capacity check-in, and escalate unresolved Yellow/Red strain without retaliation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-[#d5dfd8] py-4 px-4 sm:px-6 text-xs text-[#43554d] no-print">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>CVRT Interactive Prototype • MST 02041 Motivational Science (Student ID: s2615317, Autumn 2026)</span>
+      <span>Data stored locally in your browser (<code class="text-[#17221d]">localStorage</code>).</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & INITIAL EXAMPLE STATE (FRESHPORT WALKTHROUGH)
+    // =========================================================================
+    const STORAGE_KEY = 'cvrt_prototype_state_v1';
+
+    const RECOGNITION_OPTIONS = [
+      { id: 'private_feedback', label: 'Private, specific developmental feedback from manager' },
+      { id: 'team_ack', label: 'Team-level acknowledgement in a regular team meeting' },
+      { id: 'org_visibility', label: 'Wider organizational or stakeholder visibility' },
+      { id: 'skill_growth', label: 'Skill-building or learning opportunity (with protected time)' },
+      { id: 'project_autonomy', label: 'Greater autonomy over how I structure my own tasks' },
+      { id: 'role_clarity', label: 'Clearer role boundaries and priority alignment' },
+      { id: 'recovery_time', label: 'Protected recovery time / lighter sprint after intense delivery' }
+    ];
+
+    const RECOGNITION_BOUNDARIES = [
+      { id: 'no_extra_work_as_reward', label: 'Do not offer extra projects or stretch duties as "recognition" when capacity is Yellow or Red' },
+      { id: 'confirm_before_public', label: 'Check with me before sharing my name or story in wider channels' },
+      { id: 'credit_collaborators', label: 'Explicitly credit co-contributors and team support on shared wins' }
+    ];
+
+    const VOICE_OPTIONS = [
+      { id: 'written_ahead', label: 'Written note before the meeting' },
+      { id: 'direct_1on1', label: 'Direct one-on-one discussion' },
+      { id: 'private_async', label: 'Private dialogue / follow-up after time to reflect' },
+      { id: 'trusted_support', label: 'Trusted colleague or HR / support person' }
+    ];
+
+    const INVISIBLE_WORK_ITEMS = [
+      'Informal peer mentoring or onboarding',
+      'Language or cross-cultural bridging',
+      'Resolving urgent cross-team bottlenecks',
+      'Covering unplanned absences or shift gaps',
+      'Fixing handovers or undocumented steps',
+      'Supporting team morale / de-escalating friction'
+    ];
+
+    const FIVE_CRITERIA = [
+      {
+        key: 'quality',
+        title: '1. Quality & Impact',
+        desc: 'Reliable, thorough work that creates clear value for team or stakeholders.'
+      },
+      {
+        key: 'collaboration',
+        title: '2. Collaboration & Support',
+        desc: 'Helping peers, sharing knowledge, and strengthening cross-cultural teamwork.'
+      },
+      {
+        key: 'improvement',
+        title: '3. Process Improvement & Innovation',
+        desc: 'Practical refinements or ideas that reduce friction or recurring errors.'
+      },
+      {
+        key: 'learning',
+        title: '4. Learning & Growth',
+        desc: 'Building new skills, adapting, and growing across career stages.'
+      },
+      {
+        key: 'capacity',
+        title: '5. Sustainable Capacity',
+        desc: 'Maintaining a repeatable, healthy pace without chronic overload.'
+      }
+    ];
+
+    const RELIABILITY_MODES = [
+      { id: 'wanted_growth', label: 'Wanted Career Growth (freely chosen & energizing)' },
+      { id: 'temporary_need', label: 'Temporary Need (short-term crunch with clear end)' },
+      { id: 'role_drift', label: 'Unplanned Role Drift (gradual expansion without agreement)' },
+      { id: 'boundary_pressure', label: 'Boundary / Voice Pressure (hard to decline or push back)' }
+    ];
+
+    const CHECKIN_STAGES = [
+      {
+        id: 0,
+        title: 'Opening & Listening',
+        minutes: 5,
+        prompt: 'Start with open questions and reflective listening on how the quarter felt before evaluating outcomes.'
+      },
+      {
+        id: 1,
+        title: 'Contributions & Credit',
+        minutes: 8,
+        prompt: 'Review logged contributions across the 5 criteria, including quiet support and shared collaborators.'
+      },
+      {
+        id: 2,
+        title: 'Learning & Recognition',
+        minutes: 5,
+        prompt: 'Check whether past recognition fit and felt sustainable; confirm preferred recognition for this quarter.'
+      },
+      {
+        id: 3,
+        title: 'Capacity & Boundaries',
+        minutes: 8,
+        prompt: 'Examine workload sustainability, helping load, reliability penalty signals, and voice preferences.'
+      },
+      {
+        id: 4,
+        title: 'Action & Follow-Up',
+        minutes: 4,
+        prompt: 'Confirm concrete workload actions, owners, review dates, and escalation routes if needed.'
+      }
+    ];
+
+    function createExampleState() {
+      return {
+        activeTab: 'canvas',
+        employeeName: 'Nadia Lindqvist — Shift & Operations Coordinator',
+        managerName: 'Henrik Solberg — Operations Lead',
+        selectedRecognitions: ['private_feedback', 'role_clarity', 'recovery_time'],
+        selectedBoundaries: ['no_extra_work_as_reward', 'confirm_before_public', 'credit_collaborators'],
+        voiceChannel: 'written_ahead',
+        voiceNotes: 'Sharing 3 short bullet points 24h before the check-in helps me organize examples clearly across languages.',
+        contributions: [
+          {
+            id: 'c1',
+            title: 'Standardized shift-handover checklist across early & late crews',
+            impact: 'Cut late-shift handover questions by ~40% and prevented two recurring dispatch mix-ups.',
+            criterion: 'improvement'
+          },
+          {
+            id: 'c2',
+            title: 'Translated safety briefings & onboarded two new shift colleagues',
+            impact: 'Helped newer team members follow safety and routing steps smoothly without delaying dispatch.',
+            criterion: 'collaboration'
+          }
+        ],
+        collaborators: 'Tomasz Kowalski (Lead Dispatcher), Mei-Ling Chen (Safety Coordinator)',
+        helpingLoad: 'Stepped in for 3 unplanned absence shifts and answered ad-hoc handover questions between shifts.',
+        invisibleWork: [
+          'Informal peer mentoring or onboarding',
+          'Language or cross-cultural bridging',
+          'Covering unplanned absences or shift gaps',
+          'Fixing handovers or undocumented steps'
+        ],
+        criteriaNotes: {
+          quality: 'Consistent accuracy on daily routing and incident logs despite shifting schedules.',
+          collaboration: 'Frequent peer support and clear translation during multilingual handovers.',
+          improvement: 'Introduced a shared handover checklist that reduced repeat clarifications.',
+          learning: 'Practiced structured stakeholder updates and cross-team coordination.',
+          capacity: 'Currently stretched (Yellow) due to repeated unplanned coverage.'
+        },
+        reliabilityMode: 'role_drift',
+        reliabilityExplanation: 'Because I usually resolve handover snags quickly, extra ad-hoc coverage and troubleshooting became an unspoken expectation.',
+        capacityStatus: 'yellow',
+        selectedRecognitionChoice: 'private_feedback',
+        recognitionNote: 'Appreciates specific feedback on operational impact plus clear handover boundaries rather than extra projects.',
+        antiIntensificationConfirmed: true,
+        actionRecord: {
+          description: 'Rotate shift-handover troubleshooting across senior staff.',
+          owner: 'Team Lead',
+          deadline: 'Within 14 days',
+          reviewDate: 'Within 14 days (<= 30-day Yellow limit)',
+          workRemoved: 'Unplanned troubleshooting no longer defaults to one coordinator.',
+          escalation: 'Escalate to Operations Lead & HR if staffing gaps persist',
+          recognitionDelivered: 'Private developmental feedback acknowledging process improvement and cross-cultural support.'
+        },
+        calibrationNotes: 'Anonymized review showed coordinators doing heavy translation/handover bridging often go unmentioned unless prompted; agreed to keep Yellow capacity actions concrete and time-bound without ranking staff.'
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createExampleState();
+        return { ...createExampleState(), ...JSON.parse(raw) };
+      } catch (err) {
+        console.warn('Could not read saved state, using example:', err);
+        return createExampleState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not persist state:', err);
+      }
+      updateCapacityBadge();
+      updateProtocolPanel();
+      updateLiveSummary();
+    }
+
+    // =========================================================================
+    // 2. TOAST & TAB NAVIGATION
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3200);
+    }
+
+    document.getElementById('toast-close').addEventListener('click', () => {
+      const banner = document.getElementById('toast-banner');
+      banner.classList.add('hidden');
+      banner.classList.remove('flex');
+    });
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isSelected = btn.dataset.tab === tabId;
+        btn.setAttribute('aria-selected', String(isSelected));
+        if (isSelected) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#1e4d3b] text-white shadow-xs transition cursor-pointer';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-sm font-medium bg-[#f2ece2] hover:bg-[#e7dfd1] text-[#1b2420] transition cursor-pointer';
+        }
+      });
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabId}`);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // 3. RENDERERS FOR ALL VIEWS
+    // =========================================================================
+    function renderAll() {
+      switchTab(state.activeTab || 'canvas');
+      renderPreferences();
+      renderContributions();
+      renderInvisibleWork();
+      renderCriteria();
+      renderReliabilityModes();
+      renderCapacityCards();
+      renderRecognitionDropdown();
+      renderCheckinStages();
+      bindFormInputs();
+      updateCapacityBadge();
+      updateProtocolPanel();
+      updateLiveSummary();
+    }
+
+    function renderPreferences() {
+      document.getElementById('pref-employee-name').value = state.employeeName;
+      document.getElementById('pref-manager-name').value = state.managerName;
+      document.getElementById('pref-voice-notes').value = state.voiceNotes;
+
+      const recContainer = document.getElementById('recognition-options-list');
+      recContainer.innerHTML = RECOGNITION_OPTIONS.map((opt) => {
+        const checked = state.selectedRecognitions.includes(opt.id);
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-[#e5ddd0] text-sm cursor-pointer hover:border-[#1e4d3b]">
+            <input type="checkbox" data-rec-id="${opt.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#1e4d3b]" />
+            <span>${escapeHtml(opt.label)}</span>
+          </label>
+        `;
+      }).join('');
+
+      recContainer.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.recId;
+          if (e.target.checked) {
+            if (!state.selectedRecognitions.includes(id)) state.selectedRecognitions.push(id);
+          } else {
+            state.selectedRecognitions = state.selectedRecognitions.filter((x) => x !== id);
+          }
+          renderRecognitionDropdown();
+          saveState();
+        });
+      });
+
+      const boundContainer = document.getElementById('recognition-boundaries-list');
+      boundContainer.innerHTML = RECOGNITION_BOUNDARIES.map((b) => {
+        const checked = state.selectedBoundaries.includes(b.id);
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-[#e5ddd0] text-sm cursor-pointer hover:border-[#1e4d3b]">
+            <input type="checkbox" data-bound-id="${b.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#1e4d3b]" />
+            <span>${escapeHtml(b.label)}</span>
+          </label>
+        `;
+      }).join('');
+
+      boundContainer.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.boundId;
+          if (e.target.checked) {
+            if (!state.selectedBoundaries.includes(id)) state.selectedBoundaries.push(id);
+          } else {
+            state.selectedBoundaries = state.selectedBoundaries.filter((x) => x !== id);
+          }
+          saveState();
+        });
+      const voiceSelect = document.getElementById('pref-voice-select');
+      if (voiceSelect) {
+        voiceSelect.innerHTML = VOICE_OPTIONS.map((v) => `
+          <option value="${v.id}" ${state.voiceChannel === v.id ? 'selected' : ''}>${escapeHtml(v.label)}</option>
+        `).join('');
+        voiceSelect.onchange = (e) => {
+          state.voiceChannel = e.target.value;
+          renderPreferences();
+          saveState();
+        };
+      }
+
+      voiceContainer.querySelectorAll('input[name="voice-channel"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          state.voiceChannel = e.target.value;
+          if (voiceSelect) voiceSelect.value = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderContributions() {
+      const container = document.getElementById('contributions-container');
+      const addBtn = document.getElementById('btn-add-contribution');
+      addBtn.disabled = state.contributions.length >= 3;
+      addBtn.classList.toggle('opacity-50', state.contributions.length >= 3);
+
+      container.innerHTML = state.contributions.map((item, idx) => `
+        <div class="rounded-xl bg-[#faf7f2] border border-[#e3dbd0] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1e4d3b]">Contribution #${idx + 1}</span>
+            ${state.contributions.length > 1 ? `
+              <button type="button" data-remove-contrib="${item.id}"
+                class="text-xs font-medium text-[#9b2c2c] hover:underline cursor-pointer">
+                Remove
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-[#485650] mb-1">Contribution Summary</label>
+              <input type="text" data-contrib-field="title" data-contrib-id="${item.id}" value="${escapeAttr(item.title)}"
+                placeholder="e.g., Improved onboarding documentation or resolved recurring bottleneck"
+                class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#485650] mb-1">Primary Criterion</label>
+              <select data-contrib-field="criterion" data-contrib-id="${item.id}"
+                class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-white">
+                ${FIVE_CRITERIA.map((c) => `
+                  <option value="${c.key}" ${item.criterion === c.key ? 'selected' : ''}>${escapeHtml(c.title)}</option>
+                `).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#485650] mb-1">Evidence of Impact / Outcome</label>
+            <input type="text" data-contrib-field="impact" data-contrib-id="${item.id}" value="${escapeAttr(item.impact)}"
+              placeholder="Concrete effect on team quality, time saved, clarity, or peer readiness"
+              class="w-full px-3 py-2 rounded-lg border border-[#cfc6b6] text-sm bg-white" />
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-contrib-field]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const id = e.target.dataset.contribId;
+          const field = e.target.dataset.contribField;
+          const target = state.contributions.find((c) => c.id === id);
+          if (target) {
+            target[field] = e.target.value;
+            saveState();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-remove-contrib]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.dataset.removeContrib;
+          state.contributions = state.contributions.filter((c) => c.id !== id);
+          renderContributions();
+          saveState();
+        });
+      });
+    }
+
+    document.getElementById('btn-add-contribution').addEventListener('click', () => {
+      if (state.contributions.length >= 3) return;
+      state.contributions.push({
+        id: `c_${Date.now()}`,
+        title: '',
+        impact: '',
+        criterion: 'collaboration'
+      });
+      renderContributions();
+      saveState();
+    });
+
+    function renderInvisibleWork() {
+      const box = document.getElementById('invisible-work-list');
+      box.innerHTML = INVISIBLE_WORK_ITEMS.map((label) => {
+        const checked = state.invisibleWork.includes(label);
+        return `
+          <label class="flex items-center gap-2 text-xs text-[#1b2420] bg-white px-2.5 py-2 rounded-lg border border-[#e5ddd0] cursor-pointer">
+            <input type="checkbox" data-inv-label="${escapeAttr(label)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-[#1e4d3b]" />
+            <span>${escapeHtml(label)}</span>
+          </label>
+        `;
+      }).join('');
+
+      box.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const label = e.target.dataset.invLabel;
+          if (e.target.checked) {
+            if (!state.invisibleWork.includes(label)) state.invisibleWork.push(label);
+          } else {
+            state.invisibleWork = state.invisibleWork.filter((x) => x !== label);
+          }
+          saveState();
+        });
+      });
+    }
+
+    function renderCriteria() {
+      const grid = document.getElementById('criteria-grid');
+      grid.innerHTML = FIVE_CRITERIA.map((c) => `
+        <div class="rounded-xl bg-[#faf7f2] border border-[#e3dbd0] p-3.5">
+          <div class="text-sm font-semibold text-[#1b2420]">${escapeHtml(c.title)}</div>
+          <div class="text-xs text-[#485650] mb-2">${escapeHtml(c.desc)}</div>
+          <input type="text" data-crit-key="${c.key}" value="${escapeAttr(state.criteriaNotes[c.key] || '')}"
+            placeholder="Brief reflection or example..."
+            class="w-full px-2.5 py-1.5 rounded-lg border border-[#cfc6b6] text-xs bg-white" />
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-crit-key]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          state.criteriaNotes[e.target.dataset.critKey] = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderReliabilityModes() {
+      const list = document.getElementById('reliability-modes-list');
+      list.innerHTML = RELIABILITY_MODES.map((m) => {
+        const active = state.reliabilityMode === m.id;
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border ${active ? 'border-[#1e4d3b] ring-1 ring-[#1e4d3b]' : 'border-[#e5ddd0]'} text-xs cursor-pointer">
+            <input type="radio" name="reliability-mode" value="${m.id}" ${active ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#1e4d3b]" />
+            <span class="font-medium text-[#1b2420]">${escapeHtml(m.label)}</span>
+          </label>
+        `;
+      }).join('');
+
+      list.querySelectorAll('input[name="reliability-mode"]').forEach((r) => {
+        r.addEventListener('change', (e) => {
+          state.reliabilityMode = e.target.value;
+          renderReliabilityModes();
+          saveState();
+        });
+      });
+    }
+
+    function renderCapacityCards() {
+      const configs = [
+        {
+          id: 'green',
+          label: 'Green — Sustainable',
+          sub: 'Workload pace and support feel sustainable.',
+          activeClass: 'border-[#1f5c3e] bg-[#eef8f2] ring-2 ring-[#1f5c3e]'
+        },
+        {
+          id: 'yellow',
+          label: 'Yellow — Stretched',
+          sub: 'Manageable only with adjustment; requires concrete action & <=30-day review.',
+          activeClass: 'border-[#9a5b13] bg-[#fef6e7] ring-2 ring-[#9a5b13]'
+        },
+        {
+          id: 'red',
+          label: 'Red — Overloaded',
+          sub: 'Unsustainable strain; requires immediate triage, pause on extra tasks & escalation.',
+          activeClass: 'border-[#9b2c2c] bg-[#fdf2f2] ring-2 ring-[#9b2c2c]'
+        }
+      ];
+
+      const container = document.getElementById('capacity-status-cards');
+      container.innerHTML = configs.map((cfg) => {
+        const selected = state.capacityStatus === cfg.id;
+        return `
+          <button type="button" data-cap-status="${cfg.id}"
+            class="text-left p-4 rounded-xl border transition cursor-pointer ${selected ? cfg.activeClass : 'border-[#dfd7c8] bg-white hover:bg-[#faf7f2]'}">
+            <div class="text-sm font-bold text-[#1b2420]">${escapeHtml(cfg.label)}</div>
+            <div class="text-xs text-[#485650] mt-1">${escapeHtml(cfg.sub)}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-cap-status]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.capacityStatus = btn.dataset.capStatus;
+          renderCapacityCards();
+          saveState();
+        });
+      });
+    }
+
+    function renderRecognitionDropdown() {
+      const select = document.getElementById('canvas-selected-recognition');
+      const available = RECOGNITION_OPTIONS.filter((o) => state.selectedRecognitions.includes(o.id));
+      const pool = available.length > 0 ? available : RECOGNITION_OPTIONS;
+
+      select.innerHTML = pool.map((o) => `
+        <option value="${o.id}" ${state.selectedRecognitionChoice === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>
+      `).join('');
+
+      if (!pool.some((o) => o.id === state.selectedRecognitionChoice)) {
+        state.selectedRecognitionChoice = pool[0].id;
+      }
+    }
+
+    // =========================================================================
+    // 4. 30-MINUTE CHECK-IN STAGE TIMER & CAPACITY ACTION PROTOCOL
+    // =========================================================================
+    let currentStageIndex = 0;
+    let remainingSeconds = CHECKIN_STAGES[0].minutes * 60;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+    }
+
+    function selectStage(idx) {
+      currentStageIndex = idx;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('btn-timer-toggle').textContent = 'Start';
+      remainingSeconds = CHECKIN_STAGES[idx].minutes * 60;
+      updateTimerDisplay();
+      renderCheckinStages();
+    }
+
+    function renderCheckinStages() {
+      const grid = document.getElementById('checkin-stages-grid');
+      grid.innerHTML = CHECKIN_STAGES.map((st, idx) => {
+        const active = idx === currentStageIndex;
+        return `
+          <button type="button" data-stage-idx="${idx}"
+            class="text-left p-3.5 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+              active
+                ? 'bg-[#eef8f2] border-[#1e4d3b] ring-1 ring-[#1e4d3b]'
+                : 'bg-[#faf7f2] border-[#e3dbd0] hover:bg-white'
+            }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1e4d3b]">Stage ${idx + 1}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white border border-[#dfd7c8] text-[#1b2420]">${st.minutes}m</span>
+              </div>
+              <div class="text-sm font-semibold text-[#1b2420]">${escapeHtml(st.title)}</div>
+              <p class="text-xs text-[#485650] mt-1.5">${escapeHtml(st.prompt)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-stage-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => selectStage(Number(btn.dataset.stageIdx)));
+      });
+    }
+
+    document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Resume';
+      } else {
+        btn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds -= 1;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'Start';
+            showToast(`Stage ${currentStageIndex + 1} (${CHECKIN_STAGES[currentStageIndex].title}) time reached.`);
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('btn-timer-reset').addEventListener('click', () => {
+      selectStage(currentStageIndex);
+    });
+
+    function updateCapacityBadge() {
+      const pill = document.getElementById('live-capacity-pill');
+      const label = document.getElementById('live-capacity-label');
+      if (state.capacityStatus === 'green') {
+        pill.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 bg-[#eef8f2] text-[#1f5c3e] border-[#b9dec9]';
+        label.textContent = 'Capacity: Green (Sustainable)';
+      } else if (state.capacityStatus === 'red') {
+        pill.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 bg-[#fdf2f2] text-[#9b2c2c] border-[#f5c2c2]';
+        label.textContent = 'Capacity: Red (Overloaded)';
+      } else {
+        pill.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 bg-[#fef6e7] text-[#9a5b13] border-[#ebd09c]';
+        label.textContent = 'Capacity: Yellow (Stretched)';
+      }
+    }
+
+    function updateProtocolPanel() {
+      const card = document.getElementById('protocol-rule-card');
+      const badge = document.getElementById('protocol-badge');
+      const title = document.getElementById('protocol-title');
+      const summary = document.getElementById('protocol-summary');
+      const list = document.getElementById('protocol-actions-list');
+
+      if (state.capacityStatus === 'green') {
+        card.className = 'rounded-2xl border border-[#b9dec9] bg-[#eef8f2] p-6 shadow-xs print-card';
+        badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2 bg-[#1f5c3e] text-white';
+        badge.textContent = 'Green Protocol';
+        title.textContent = 'Sustainable Capacity — Tailored Recognition & Normal Planning';
+        summary.textContent = 'Current workload is sustainable. Deliver recognition aligned with preferences and confirm boundaries before adding growth tasks.';
+        list.innerHTML = [
+          'Provide specific feedback grounded in documented evidence and collaborators.',
+          'Deliver chosen recognition without creating unwanted exposure.',
+          'Check that any optional growth/stretch task is genuinely desired.'
+        ].map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+      } else if (state.capacityStatus === 'red') {
+        card.className = 'rounded-2xl border border-[#f5c2c2] bg-[#fdf2f2] p-6 shadow-xs print-card';
+        badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2 bg-[#9b2c2c] text-white';
+        badge.textContent = 'Red Protocol';
+        title.textContent = 'Overloaded Capacity — Immediate Triage & Escalation';
+        summary.textContent = 'Workload strain is acute. Immediate triage, pausing non-essential additions, and escalation (if authority is limited) are mandatory.';
+        list.innerHTML = [
+          'Pause new discretionary tasks and triage active deliverables immediately.',
+          'Record concrete stops, redistributions, or extra support in the Capacity Action Record.',
+          'Escalate to senior leadership or HR/people leads if staffing or deadlines exceed line authority.'
+        ].map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+      } else {
+        card.className = 'rounded-2xl border border-[#ebd09c] bg-[#fef6e7] p-6 shadow-xs print-card';
+        badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2 bg-[#9a5b13] text-white';
+        badge.textContent = 'Yellow Protocol';
+        title.textContent = 'Stretched Capacity — Concrete Adjustment & <=30-Day Review';
+        summary.textContent = 'Work is currently sustained through extra effort or strain. Pair recognition with at least one concrete workload adjustment.';
+        list.innerHTML = [
+          'Agree on at least one concrete adjustment (reprioritize, rotate informal tasks, or add support).',
+          'Set a clear owner and a mandatory follow-up review date within 30 days.',
+          'Never add uncompensated extra tasks as a "reward" at Yellow capacity.'
+        ].map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. LIVE MARKDOWN / TXT SUMMARY, COPY, DOWNLOAD, RESET & FRESHPORT
+    // =========================================================================
+    function buildSummaryText() {
+      const recLabels = RECOGNITION_OPTIONS
+        .filter((o) => state.selectedRecognitions.includes(o.id))
+        .map((o) => o.label);
+      const voiceLabel = (VOICE_OPTIONS.find((v) => v.id === state.voiceChannel) || {}).label || state.voiceChannel;
+      const chosenRecLabel = (RECOGNITION_OPTIONS.find((o) => o.id === state.selectedRecognitionChoice) || {}).label || state.selectedRecognitionChoice;
+      const relLabel = (RELIABILITY_MODES.find((m) => m.id === state.reliabilityMode) || {}).label || state.reliabilityMode;
+
+      const contribLines = state.contributions.map((c, i) => {
+        const critTitle = (FIVE_CRITERIA.find((k) => k.key === c.criterion) || {}).title || c.criterion;
+        return `  ${i + 1}. ${c.title || '(Untitled)'} [${critTitle}]\n     Impact: ${c.impact || '(None noted)'}`;
+      }).join('\n');
+
+      return [
+        'CVRT — QUARTERLY CONTRIBUTION & CAPACITY SUMMARY',
+        '==================================================',
+        `Employee: ${state.employeeName}`,
+        `Manager:  ${state.managerName}`,
+        `Capacity: ${state.capacityStatus.toUpperCase()}`,
+        '',
+        '1. CONTRIBUTIONS & IMPACT',
+        contribLines || '  (None logged)',
+        '',
+        '2. COLLABORATORS & INVISIBLE / HELPING WORK',
+        `  Collaborators: ${state.collaborators || '(None listed)'}`,
+        `  Helping Load:  ${state.helpingLoad || '(None noted)'}`,
+        `  Beyond Role:   ${state.invisibleWork.length ? state.invisibleWork.join('; ') : '(None selected)'}`,
+        '',
+        '3. RELIABILITY PENALTY CHECK',
+        `  Pattern: ${relLabel}`,
+        `  Notes:   ${state.reliabilityExplanation || '(None)'}`,
+        '',
+        '4. RECOGNITION & MULTICULTURAL VOICE PREFERENCES',
+        `  Preferred Recognition: ${recLabels.length ? recLabels.join('; ') : '(None selected)'}`,
+        `  Quarter Focus Choice:  ${chosenRecLabel} — ${state.recognitionNote || ''}`,
+        `  Voice Channel:         ${voiceLabel}`,
+        `  Voice / Language Note: ${state.voiceNotes || '(None)'}`,
+        '',
+        '5. CAPACITY ACTION RECORD',
+        `  Adjustment:     ${state.actionRecord.description || '(None)'}`,
+        `  Owner:          ${state.actionRecord.owner || '(Unassigned)'}`,
+        `  Deadline:       ${state.actionRecord.deadline || '(Not set)'}`,
+        `  Review Date:    ${state.actionRecord.reviewDate || '(Not set)'}`,
+        `  Work Removed:   ${state.actionRecord.workRemoved || '(None)'}`,
+        `  Escalation:     ${state.actionRecord.escalation || '(Not set)'}`,
+        `  Recognition:    ${state.actionRecord.recognitionDelivered || '(Not noted)'}`
+      ].join('\n');
+    }
+
+    function updateLiveSummary() {
+      document.getElementById('live-summary-output').value = buildSummaryText();
+    }
+
+    function triggerFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btn-copy-summary').addEventListener('click', () => {
+      const textarea = document.getElementById('live-summary-output');
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('Check-in summary copied to clipboard.');
+      } catch (err) {
+        showToast('Could not auto-copy; summary is selected for manual copy.');
+      }
+    });
+
+    document.getElementById('btn-download-md').addEventListener('click', () => {
+      triggerFileDownload('cvrt-contribution-capacity-summary.md', buildSummaryText(), 'text/markdown;charset=utf-8');
+      showToast('Downloaded cvrt-contribution-capacity-summary.md');
+    });
+
+    document.getElementById('btn-download-txt').addEventListener('click', () => {
+      triggerFileDownload('cvrt-contribution-capacity-summary.txt', buildSummaryText(), 'text/plain;charset=utf-8');
+      showToast('Downloaded cvrt-contribution-capacity-summary.txt');
+    });
+
+    document.getElementById('btn-reset-example').addEventListener('click', () => {
+      state = createExampleState();
+      saveState();
+      renderAll();
+      showToast('Reset to FreshPort example state.');
+    });
+
+    document.getElementById('btn-load-freshport').addEventListener('click', () => {
+      state = createExampleState();
+      state.activeTab = 'canvas';
+      saveState();
+      renderAll();
+      showToast('Loaded FreshPort coordinator scenario into Contribution Canvas.');
+    });
+
+    document.getElementById('btn-print-view').addEventListener('click', () => {
+      window.print();
+    });
+
+    // =========================================================================
+    // 6. BIND REMAINING FORM INPUTS
+    // =========================================================================
+    function bindFormInputs() {
+      const bindings = [
+        ['pref-employee-name', (v) => { state.employeeName = v; }],
+        ['pref-manager-name', (v) => { state.managerName = v; }],
+        ['pref-voice-notes', (v) => { state.voiceNotes = v; }],
+        ['canvas-collaborators', (v) => { state.collaborators = v; }],
+        ['canvas-helping-load', (v) => { state.helpingLoad = v; }],
+        ['reliability-explanation', (v) => { state.reliabilityExplanation = v; }],
+        ['canvas-selected-recognition', (v) => { state.selectedRecognitionChoice = v; }],
+        ['canvas-recognition-note', (v) => { state.recognitionNote = v; }],
+        ['action-description', (v) => { state.actionRecord.description = v; }],
+        ['action-owner', (v) => { state.actionRecord.owner = v; }],
+        ['action-deadline', (v) => { state.actionRecord.deadline = v; }],
+        ['action-review-date', (v) => { state.actionRecord.reviewDate = v; }],
+        ['action-work-removed', (v) => { state.actionRecord.workRemoved = v; }],
+        ['action-escalation', (v) => { state.actionRecord.escalation = v; }],
+        ['action-recognition-delivered', (v) => { state.actionRecord.recognitionDelivered = v; }],
+        ['calibration-notes', (v) => { state.calibrationNotes = v; }]
+      ];
+
+      // Set initial values
+      document.getElementById('canvas-collaborators').value = state.collaborators;
+      document.getElementById('canvas-helping-load').value = state.helpingLoad;
+      document.getElementById('reliability-explanation').value = state.reliabilityExplanation;
+      document.getElementById('canvas-recognition-note').value = state.recognitionNote;
+      document.getElementById('action-description').value = state.actionRecord.description;
+      document.getElementById('action-owner').value = state.actionRecord.owner;
+      document.getElementById('action-deadline').value = state.actionRecord.deadline;
+      document.getElementById('action-review-date').value = state.actionRecord.reviewDate;
+      document.getElementById('action-work-removed').value = state.actionRecord.workRemoved;
+      document.getElementById('action-escalation').value = state.actionRecord.escalation;
+      document.getElementById('action-recognition-delivered').value = state.actionRecord.recognitionDelivered;
+      document.getElementById('calibration-notes').value = state.calibrationNotes;
+
+      const antiCheck = document.getElementById('anti-intensification-check');
+      antiCheck.checked = Boolean(state.antiIntensificationConfirmed);
+      antiCheck.onchange = (e) => {
+        state.antiIntensificationConfirmed = e.target.checked;
+        saveState();
+      };
+
+      bindings.forEach(([elId, setter]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.oninput = null;
+        el.onchange = null;
+        el.addEventListener(eventName, (e) => {
+          setter(e.target.value);
+          saveState();
+        });
+      });
+    }
+
+    // Escape helpers for safe HTML rendering
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      updateTimerDisplay();
+    });
+  </script>
+</body>
+</html>
